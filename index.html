@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UN-Lagezentrum – Freigabe Daronien</title>
+<style>
+  :root{
+    --navy:#1F3B5C; --navy2:#16293F; --mid:#2E6E9E; --mid2:#255B83;
+    --light:#E8EFF5; --lighter:#F4F8FB; --line:#C3D3E0;
+    --txt:#1A2430; --mut:#5A6B7C; --ok:#1E6B4F; --okbg:#E6F2EC; --okline:#7FB79C;
+    --warn:#8A4B10; --warnbg:#FBF0E4; --err:#9B2C2C; --errbg:#FBEAEA;
+    --gold:#8A6D1F; --goldbg:#FAF3DF; --goldline:#D8C073;
+    --radius:10px;
+  }
+  *{box-sizing:border-box}
+  html{color-scheme:light}
+  body{margin:0; background:var(--lighter); color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:17px; line-height:1.55; -webkit-text-size-adjust:100%}
+  .wrap{max-width:900px; margin:0 auto; padding:0 16px 64px}
+
+  header{background:var(--navy); color:#fff; position:sticky; top:0; z-index:30; box-shadow:0 1px 0 rgba(0,0,0,.18)}
+  .hdr{max-width:900px; margin:0 auto; padding:10px 16px; display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+  .hdr .brand{font-weight:700; font-size:15px; margin-right:auto; letter-spacing:.02em}
+  .hdr .brand small{display:block; font-weight:400; opacity:.7; font-size:12px; letter-spacing:.06em; text-transform:uppercase}
+  .chip{background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.22); border-radius:999px;
+        padding:4px 12px; font-size:14px; font-variant-numeric:tabular-nums; white-space:nowrap; color:#fff}
+  .chip.alarm{background:#6E1F1F; border-color:#A14141}
+  button.chip{cursor:pointer}
+  button.chip:hover{background:rgba(255,255,255,.22)}
+  .bar{height:4px; background:rgba(255,255,255,.15)}
+  .bar i{display:block; height:100%; background:#7FB4D8; width:0; transition:width .4s}
+
+  h1{font-size:27px; line-height:1.25; margin:24px 0 10px; color:var(--navy)}
+  h2{font-size:21px; margin:28px 0 10px; color:var(--navy)}
+  h3{font-size:17px; margin:20px 0 8px; color:var(--navy)}
+  p{margin:0 0 12px}
+  .lead{font-size:18px}
+  .mut{color:var(--mut)} .small{font-size:14.5px}
+  .eyebrow{color:var(--mut); font-size:14px; letter-spacing:.06em; text-transform:uppercase; font-weight:600; margin:24px 0 2px}
+  .card{background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px; margin:16px 0}
+  .card.flat{background:var(--light); border-color:#D3E0EA}
+  .note{border-left:4px solid var(--mid); background:var(--light); padding:12px 16px; border-radius:0 8px 8px 0; margin:14px 0}
+  .ok{border-left:4px solid var(--ok); background:var(--okbg); padding:12px 16px; border-radius:0 8px 8px 0; margin:14px 0}
+  .find{border-left:4px solid var(--gold); background:var(--goldbg); padding:14px 18px; border-radius:0 8px 8px 0; margin:14px 0}
+  .hint{border-left:4px solid var(--warn); background:var(--warnbg); padding:11px 16px; border-radius:0 8px 8px 0; margin:10px 0; font-size:15.5px}
+  ul,ol{margin:0 0 12px; padding-left:22px} li{margin:4px 0}
+
+  button{font:inherit; cursor:pointer; border-radius:8px; border:1px solid transparent; transition:background .15s,border-color .15s}
+  .btn{background:var(--mid); color:#fff; padding:11px 22px; font-weight:600; font-size:16px}
+  .btn:hover{background:var(--mid2)}
+  .btn.ghost{background:#fff; color:var(--navy); border-color:var(--line)}
+  .btn.ghost:hover{background:var(--light)}
+  .btn.small{padding:7px 14px; font-size:14.5px; font-weight:600}
+  .btn.gold{background:var(--gold)} .btn.gold:hover{background:#6F571A}
+
+  /* ---------- Grundriss als Zeichnung ---------- */
+  .planwrap{margin:18px 0 6px; background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:10px}
+  svg.fp{display:block; width:100%; height:auto}
+  .rm{cursor:pointer}
+  .rm .flr{fill:#fff}
+  .rm:hover .flr{fill:#EFF6FC}
+  .rm .wl{stroke:var(--navy); stroke-width:5; stroke-linecap:square; fill:none}
+  .rm .dr{stroke:var(--navy); stroke-width:1.6; fill:none; opacity:.5}
+  .rm .fur{fill:none; stroke:#A3B7C8; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round}
+  .rm .furf{fill:#E8EFF5; stroke:#A3B7C8; stroke-width:2.2; stroke-linejoin:round}
+  .rm .nm{font-size:16.5px; font-weight:700; fill:var(--navy)}
+  .rm .ss{font-size:12.5px; fill:var(--mut)}
+  .rm.found .flr{fill:#FBF4E0} .rm.found:hover .flr{fill:#F7EDCF}
+  .rm.found .wl{stroke:var(--gold)} .rm.found .fur{stroke:#C7AE6B} .rm.found .furf{fill:#F3E7C4; stroke:#C7AE6B}
+  .rm.done .flr{fill:#E4F1EA} .rm.done:hover .flr{fill:#D7EBE1}
+  .rm.done .wl{stroke:var(--ok)} .rm.done .fur{stroke:#86B49E} .rm.done .furf{fill:#D2E8DC; stroke:#86B49E}
+  .rm.locked .flr{fill:#EDF0F3} .rm.locked:hover .flr{fill:#E6EAEE}
+  .rm.locked .wl{stroke:#93A1AC; stroke-dasharray:9 6}
+  .rm.locked .nm{fill:#6B7A86} .rm.locked .fur{stroke:#C3CCD3} .rm.locked .furf{fill:#E2E7EB; stroke:#C3CCD3}
+  .glyph{font-size:15px; font-weight:700}
+  .bldg{fill:none; stroke:var(--navy); stroke-width:6}
+  .corr{fill:url(#hatch); stroke:none}
+  .corrlbl{font-size:11.5px; fill:#8094A6; letter-spacing:.3em}
+  .here-ring{fill:none; stroke:var(--mid); stroke-width:3; opacity:.45}
+  .here-dot{fill:var(--mid)}
+  .entry{font-size:11.5px; fill:#8094A6; letter-spacing:.14em}
+
+  /* ---------- Grundriss als Kacheln (schmale Geräte) ---------- */
+  .plan{display:none; grid-template-columns:repeat(2,1fr); gap:10px; margin:18px 0 6px}
+  .flur{grid-column:1/-1; background:repeating-linear-gradient(45deg,#E4EBF2,#E4EBF2 9px,#EDF2F7 9px,#EDF2F7 18px);
+        border:1px dashed var(--line); border-radius:8px; text-align:center; padding:7px 0;
+        font-size:13px; letter-spacing:.22em; text-transform:uppercase; color:var(--mut); font-weight:600}
+  .room{position:relative; text-align:left; background:#fff; border:2px solid var(--line); border-radius:9px;
+        padding:13px 13px 11px; min-height:104px; display:flex; flex-direction:column; gap:3px}
+  .room:hover{border-color:var(--mid); background:#FBFDFF}
+  .room .rn{font-weight:700; font-size:15.5px; color:var(--navy); line-height:1.25}
+  .room .rs{font-size:13px; color:var(--mut); margin-top:auto}
+  .room .tag{position:absolute; top:-9px; right:9px; font-size:11px; font-weight:700; letter-spacing:.05em;
+             text-transform:uppercase; padding:2px 8px; border-radius:999px; background:var(--mid); color:#fff}
+  .room.done{border-color:var(--okline); background:var(--okbg)}
+  .room.done .tag{background:var(--ok)}
+  .room.found{border-color:var(--goldline); background:var(--goldbg)}
+  .room.found .tag{background:var(--gold)}
+  .room.locked{border-style:dashed; background:#F2F4F6; color:var(--mut)}
+  .room.locked .rn{color:var(--mut)}
+  .room.locked .tag{background:#8C9AA6}
+  .room.here::after{content:""; position:absolute; left:11px; bottom:10px; width:11px; height:11px;
+                    border-radius:50%; background:var(--mid); box-shadow:0 0 0 4px rgba(46,110,158,.22)}
+  .room.here .rs{padding-left:19px}
+  .legend{display:flex; gap:16px; flex-wrap:wrap; font-size:13.5px; color:var(--mut); margin:10px 0 0}
+  .legend span{display:flex; align-items:center; gap:6px}
+  .sw{width:13px; height:13px; border-radius:3px; border:2px solid var(--line); background:#fff; flex:0 0 auto}
+  .sw.g{border-color:var(--goldline); background:var(--goldbg)}
+  .sw.o{border-color:var(--okline); background:var(--okbg)}
+  .sw.l{border-style:dashed; background:#F2F4F6}
+
+  /* ---------- Aufgaben ---------- */
+  .item{border:1px solid var(--line); border-radius:9px; padding:12px 14px; margin:10px 0; background:#fff}
+  .item .txt{display:flex; gap:11px; align-items:flex-start}
+  .item .num{flex:0 0 auto; width:26px; height:26px; border-radius:50%; background:var(--navy); color:#fff;
+             font-size:14px; font-weight:700; display:flex; align-items:center; justify-content:center; margin-top:1px}
+  .opts{display:flex; gap:8px; flex-wrap:wrap; margin-top:11px; padding-left:37px}
+  .opt{background:#fff; border:1.5px solid var(--line); color:var(--mut); padding:6px 14px; font-size:14.5px; font-weight:600}
+  .opt:hover{border-color:var(--mid); color:var(--navy)}
+  .opt.sel{background:var(--navy); border-color:var(--navy); color:#fff}
+
+  table{border-collapse:collapse; width:100%; font-size:15px; margin:10px 0}
+  th,td{border:1px solid var(--line); padding:7px 10px; text-align:left; vertical-align:top}
+  th{background:var(--light); color:var(--navy); font-size:14px}
+
+  .codebox{background:var(--navy); color:#fff; border-radius:var(--radius); padding:18px 20px; margin:20px 0}
+  .codebox h3{color:#fff; margin:0 0 4px; font-size:17px}
+  .codebox p{color:#CBDBE8; font-size:15px; margin:0 0 14px}
+  .codeline{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+  input[type=text]{font:inherit; font-size:21px; letter-spacing:.22em; font-weight:700; width:190px; padding:9px 13px;
+    border-radius:8px; border:2px solid #4E7FA6; background:#fff; color:var(--navy); text-align:center;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  input[type=text]:focus{outline:none; border-color:#9FD0EE}
+  input[type=text].shake{animation:sh .32s}
+  @keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .tries{color:#CBDBE8; font-size:14px}
+
+  .digits{display:flex; gap:8px; flex-wrap:wrap; margin:12px 0}
+  .digit{width:46px; height:56px; border:2px solid var(--line); border-radius:8px; background:#fff;
+    display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:700;
+    color:var(--navy); font-family:ui-monospace,monospace}
+
+  .stationlist{display:grid; gap:10px; margin:18px 0}
+  .st{display:flex; align-items:center; gap:13px; border:1px solid var(--line); background:#fff; border-radius:9px; padding:12px 15px}
+  .st .dot{flex:0 0 auto; width:30px; height:30px; border-radius:50%; background:var(--ok); color:#fff;
+           display:flex; align-items:center; justify-content:center; font-weight:700; font-size:14px}
+  .st .t{flex:1} .st .t b{display:block; font-size:15.5px} .st .t span{font-size:13.5px; color:var(--mut)}
+  .st .z{font-family:ui-monospace,monospace; font-weight:700; color:var(--navy); font-size:20px}
+
+  /* ---------- Beweismappe ---------- */
+  .ovl{position:fixed; inset:0; background:rgba(16,28,42,.55); z-index:40; display:flex;
+       align-items:flex-start; justify-content:center; padding:28px 14px; overflow:auto}
+  .sheet{background:var(--lighter); border-radius:12px; max-width:760px; width:100%; padding:22px 24px 30px;
+         box-shadow:0 20px 50px rgba(0,0,0,.3)}
+  .sheet h2{margin-top:0}
+  .doc{border:1px solid var(--line); border-radius:9px; background:#fff; margin:10px 0; overflow:hidden}
+  .doc > button{width:100%; text-align:left; background:#fff; border:0; padding:12px 15px; font-weight:600; color:var(--navy); font-size:15.5px}
+  .doc > button:hover{background:var(--light)}
+  .doc .body{padding:2px 16px 14px; border-top:1px solid var(--line); font-size:15.5px}
+
+  footer{margin-top:40px; padding-top:16px; border-top:1px solid var(--line); font-size:13.5px; color:var(--mut)}
+  .hidden{display:none !important}
+  @media (max-width:700px){
+    body{font-size:16px} h1{font-size:23px}
+    .planwrap{display:none}
+    .plan{display:grid}
+    .opts{padding-left:0}
+    .chip{font-size:13px; padding:3px 10px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hdr">
+    <div class="brand">UN-Lagezentrum · Freigabe Daronien<small id="grpLabel">Krisenstab</small></div>
+    <div class="chip" id="chipTime">Sitzung in <b>50:00</b></div>
+    <button class="chip" id="chipBag">Beweismappe <b>0/5</b></button>
+    <div class="chip" id="chipHints">Hinweise <b>6</b></div>
+    <div class="chip" id="chipProg">Freigaben <b>0/5</b></div>
+  </div>
+  <div class="bar"><i id="barFill"></i></div>
+</header>
+
+<div class="wrap">
+
+<!-- ============ START ============ -->
+<section id="scr-start">
+  <h1>Vertraulich – Lagezentrum der Vereinten Nationen</h1>
+  <p class="lead">Dringende Zuweisung an den neu gebildeten Krisenstab. Lest das Briefing, bevor ihr das Gebäude betretet.</p>
+
+  <div class="card">
+    <h3 style="margin-top:0">Eilmeldung, 7:42 Uhr</h3>
+    <p>„Der Sicherheitsrat tritt in fünfzig Minuten zu einer Sondersitzung über die <b>Republik Daronien</b> zusammen. Dem Rat liegt bisher kein abgestimmtes Maßnahmenpaket vor. Das Lagezentrum wird angewiesen, den Entwurf bis Sitzungsbeginn freizugeben."</p>
+    <p class="small mut" style="margin-bottom:0">Daronien, Keret, Sorvanien, Tavien, Ostmaren und Belgora sind erfundene Staaten und Regionen. Sie stehen für keinen realen Konflikt.</p>
+  </div>
+
+  <h2>Eure Rolle</h2>
+  <p>Ihr seid das Lagezentrum und könnt euch im ganzen Gebäude frei bewegen. Der Entwurf des Maßnahmenpakets liegt im <b>Tresorraum</b> und ist in fünf Abschnitte geteilt. Jeder Abschnitt öffnet sich erst, wenn ihr in dem zuständigen Raum die <b>Fachfreigabe</b> erteilt habt.</p>
+  <p>Aber: In keinem dieser Räume liegen die Unterlagen, die ihr dafür braucht. Die liegen woanders im Haus – im Archiv, in der Bibliothek, im Funkraum, im Chartasaal, im Foyer. <b>Erst suchen, dann entscheiden.</b> Jedes Fundstück wandert in eure Beweismappe und ist dort jederzeit nachlesbar.</p>
+
+  <h2>Die Lage in Daronien</h2>
+  <div class="card flat">
+    <ul style="margin-bottom:0">
+      <li>Daronien hat elf Millionen Einwohner. Sechs Jahre lang kämpfte die Regierung gegen die <b>Freie Front Keret</b> um die kupferreiche Nordprovinz Keret.</li>
+      <li>Seit achtzehn Monaten gilt ein Waffenstillstand. Gekämpft wird nicht mehr.</li>
+      <li>Die Keret stellen ein Fünftel der Bevölkerung. In ihrer Provinz hat jede dritte Familie kein sauberes Wasser, viele Schulen sind zerstört, Keret erhalten kaum Stellen im Staatsdienst, die Gerichte unterstehen der Regierung.</li>
+      <li>Das Nachbarland <b>Sorvanien</b> liefert weiterhin Waffen über die offene Nordgrenze.</li>
+      <li>Vor zwei Wochen hat die Regierung die letzte unabhängige Zeitung der Provinz geschlossen.</li>
+    </ul>
+  </div>
+
+  <h2>Spielregeln</h2>
+  <ul>
+    <li>Ihr bewegt euch <b>frei</b> durch den Grundriss. Es gibt keine vorgeschriebene Reihenfolge – nur verschlossene Türen, hinter denen euch noch Unterlagen fehlen.</li>
+    <li>Jeder Fund landet in der <b>Beweismappe</b> oben in der Leiste. Dort könnt ihr alles immer wieder nachlesen.</li>
+    <li>Euer Krisenstab hat insgesamt <b>sechs Hinweise</b>. Jeder gezogene Hinweis wird gezählt – geht sparsam damit um.</li>
+    <li>Die Zuordnungsfelder sind euer Notizblock. Das System bewertet sie nicht; geprüft wird nur der Code.</li>
+    <li>Schreibt jede Freigabeziffer sofort auf euren Laufzettel. Zusammen öffnen sie den Tresor.</li>
+  </ul>
+
+  <div class="card">
+    <label for="grp" style="font-weight:600; display:block; margin-bottom:6px">Name eures Krisenstabs</label>
+    <input type="text" id="grp" style="width:260px; letter-spacing:0; text-align:left; font-size:17px; font-weight:600" maxlength="28" placeholder="z. B. Team Nordgrenze">
+    <p class="small mut" style="margin:10px 0 0">Mit dem Betreten läuft die Uhr. Fünfzig Minuten bis Sitzungsbeginn.</p>
+  </div>
+  <button class="btn" id="btnStart">Gebäude betreten</button>
+</section>
+
+<!-- ============ GRUNDRISS ============ -->
+<section id="scr-plan" class="hidden">
+  <p class="eyebrow">Grundriss · Lagezentrum, Ebene 2</p>
+  <h1 id="planTitle">Wohin geht ihr?</h1>
+  <p class="lead" id="planLead">Klickt einen Raum an. Fünf Räume geben euch Unterlagen, fünf verlangen eine Freigabe, einer ist der Tresor.</p>
+  <div class="planwrap"><svg class="fp" id="fp" viewBox="0 0 1000 722" role="group" aria-label="Grundriss des Lagezentrums"></svg></div>
+  <div class="plan" id="plan"></div>
+  <div class="legend">
+    <span><i class="sw"></i>noch nicht betreten</span>
+    <span><i class="sw g"></i>Fundstück gesichert</span>
+    <span><i class="sw o"></i>Freigabe erteilt</span>
+    <span><i class="sw l"></i>verschlossen</span>
+  </div>
+  <div id="planHinweis"></div>
+</section>
+
+<!-- ============ RAUM ============ -->
+<section id="scr-room" class="hidden"></section>
+
+<!-- ============ ABSCHLUSS ============ -->
+<section id="scr-done" class="hidden">
+  <h1>Resolutionsentwurf freigegeben</h1>
+  <div class="ok"><b>7:58 Uhr.</b> Der Entwurf liegt dem Sicherheitsrat zwei Minuten vor Sitzungsbeginn vor. Euer Krisenstab hat geliefert.</div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Resolutionsentwurf S/2026/––– · Republik Daronien</h3>
+    <p class="small mut">Entwurf des Lagezentrums, erfundenes Dokument zu einem erfundenen Fall.</p>
+    <p><b>Der Sicherheitsrat</b> – in Sorge über die anhaltende Benachteiligung der Bevölkerung in der Provinz Keret, in dem Bewusstsein, dass das Schweigen der Waffen allein noch keinen dauerhaften Frieden bedeutet –</p>
+    <ol>
+      <li><b>verlängert</b> das Waffenembargo gegen alle Lieferungen über die Nordgrenze und stellt die Einhaltung unter Beobachtung;</li>
+      <li><b>beauftragt</b> den Generalsekretär, die Vermittlung zwischen Regierung und Freier Front Keret fortzusetzen, mit dem Ziel einer Vereinbarung über Wasserrechte und Kupfereinnahmen;</li>
+      <li><b>verlängert</b> das Mandat der Beobachtermission an der Provinzgrenze um zwölf Monate;</li>
+      <li><b>fordert</b> die Regierung Daroniens auf, den Zugang zu sauberem Wasser, Schulen und öffentlichen Stellen ohne Unterschied zu gewährleisten;</li>
+      <li><b>beschließt</b>, mit der Angelegenheit befasst zu bleiben.</li>
+    </ol>
+  </div>
+
+  <div class="note"><b>Der entscheidende Punkt:</b> Die Punkte 1 und 3 sichern das Schweigen der Waffen – das ist negativer Frieden. Erst die Punkte 2 und 4 greifen die Ursachen an. Ohne sie bleibt Daronien ein Land ohne Krieg, aber ohne Gerechtigkeit.</div>
+
+  <h2>Eure Bilanz</h2>
+  <div class="card" id="bilanz"></div>
+
+  <h2>Auswertung im Plenum</h2>
+  <div class="card">
+    <ol>
+      <li>An welcher Stelle war die UNO in Daronien handlungsfähig – an welcher nicht? Woran lag das jeweils?</li>
+      <li>Das Maßnahmenpaket sichert zuerst den Waffenstillstand. Warum reicht das für Frieden im Sinne Galtungs nicht aus? Belegt eure Antwort an zwei Punkten aus dem Entwurf.</li>
+      <li>Das Vetorecht hat im Ratssaal drei Resolutionen zu Fall gebracht, obwohl jeweils die Mehrheit dafür war. Ist das ein Fehler im Aufbau der UNO – oder ihre Bedingung? Nennt ein Argument für jede Seite.</li>
+      <li>Die Generalversammlung kann nichts verbindlich beschließen. Welches Gewicht haben ihre Beschlüsse dann überhaupt?</li>
+    </ol>
+  </div>
+
+  <h2>Zusatzauftrag für schnelle Teams</h2>
+  <div class="card flat">
+    <p style="margin-bottom:0">Sorvanien ist ab Januar nichtständiges Mitglied des Sicherheitsrats – also das Land, das die Waffen liefert. Prüft: Was ändert das an der Lage, und was ändert es <b>nicht</b>? Begründet mit den Abstimmungsregeln aus dem Ratssaal.</p>
+  </div>
+
+  <p style="margin-top:26px"><button class="btn ghost" id="btnReset">Neu starten</button></p>
+</section>
+
+<footer>
+  Gemeinschaftskunde · Klasse 9 · Realschule Baden-Württemberg · Unterrichtseinheit „Frieden und Menschenrechte“, Blöcke 6 bis 9.
+  Alle Staaten, Gruppen und Dokumente dieses Spiels sind erfunden.
+</footer>
+</div>
+
+<!-- ============ BEWEISMAPPE ============ -->
+<div class="ovl hidden" id="bag">
+  <div class="sheet">
+    <h2>Beweismappe</h2>
+    <p class="mut" id="bagLead"></p>
+    <div id="bagList"></div>
+    <p style="margin-top:20px"><button class="btn ghost" id="bagClose">Schließen</button></p>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+const GESAMTZEIT = 50 * 60;
+const HINWEIS_BUDGET = 6;
+const FINALCODE = "34234";
+
+/* ============================================================
+   FUNDSTÜCKE
+   ============================================================ */
+const FUNDE = {
+  dossier: {
+    titel: "Dossier: Zwei Arten von Frieden",
+    kurz: "Grundlagenpapier des Friedensforschers Johan Galtung",
+    text: `
+      <p>Viele denken: Frieden heißt, dass kein Krieg ist. Der norwegische Friedensforscher <b>Johan Galtung</b>
+      sagt, das ist nur die halbe Antwort. Er unterscheidet zwei Arten von Frieden.</p>
+      <h3>Negativer Frieden</h3>
+      <p>Zwischen Gruppen oder Ländern herrscht keine Gewalt und kein Krieg – mehr nicht. Trotzdem kann es
+      Ungleichheit, Armut oder Benachteiligung geben. Wenn ein System bestimmte Menschen schlechter behandelt –
+      sie bekommen kein sauberes Wasser, keine gute Schule, keine Arbeit, kein faires Gericht –, dann nennt
+      Galtung das <b>strukturelle Gewalt</b>. Niemand schlägt zu, und trotzdem werden Menschen daran gehindert,
+      ein gutes und faires Leben zu führen.</p>
+      <h3>Positiver Frieden</h3>
+      <p>Es wird nicht gekämpft, und <b>zusätzlich</b> gibt es Gerechtigkeit und gleiche Chancen für alle. Die
+      Menschenrechte werden geachtet, nach einem Krieg werden die Schäden repariert, und die Ursachen des
+      Streits werden beseitigt.</p>
+      <div class="note"><b>Merksatz:</b> Beim negativen Frieden nimmt die Gewalt ab. Beim positiven Frieden
+      nimmt zusätzlich die Gerechtigkeit zu.</div>
+      <h3>Die Prüfung in zwei Fragen</h3>
+      <p><b>Frage 1: Wird gekämpft?</b> Wenn ja, ist es kein Frieden. Wenn nein, weiter zu Frage 2.<br>
+      <b>Frage 2: Werden alle Menschen fair behandelt und haben sie die gleichen Chancen?</b>
+      Nur wenn ihr <b>beides</b> mit Ja beantwortet, liegt positiver Frieden vor.</p>
+      <p><b>Zwei Beispiele:</b></p>
+      <ul>
+        <li>„Seit drei Jahren kämpft niemand mehr. Die Menschen im Süden bekommen aber keine Medikamente, weil
+        die Regierung die Lieferungen stoppt.“ → nicht gekämpft, aber nicht fair behandelt:
+        <b>negativer Frieden</b> mit struktureller Gewalt.</li>
+        <li>„In einem anderen Land wird nicht gekämpft, nach dem Krieg wurden die zerstörten Dörfer wieder
+        aufgebaut, und die früheren Gegner regeln ihre Streitpunkte heute im Parlament.“ → beides ja:
+        <b>positiver Frieden</b>.</li>
+      </ul>`
+  },
+  charta: {
+    titel: "Auszug aus der UN-Charta",
+    kurz: "Sieben Sätze aus den ersten beiden Artikeln, durcheinander abgeschrieben",
+    text: `
+      <p>Das Rechtsreferat hat sieben Sätze aus den ersten beiden Artikeln der Charta zusammengestellt – leider
+      ohne Ordnung. In der Charta stehen zwei verschiedene Sorten von Sätzen nebeneinander.</p>
+      <div class="note"><b>Faustregel:</b> Ein <b>Ziel</b> sagt, <i>wohin</i> die Vereinten Nationen wollen.
+      Ein <b>Grundsatz</b> sagt, <i>wie</i> die Staaten unterwegs miteinander umgehen sollen.</div>
+      <p>Die Charta ist so etwas wie die Verfassung für die Welt: Sie legt fest, wie Länder miteinander umgehen
+      sollen, um Frieden zu bewahren und Streit zu vermeiden.</p>`
+  },
+  organ: {
+    titel: "Organschlüssel der Poststelle",
+    kurz: "Die Hausnummern der drei Organe, abgelesen vom Organigramm",
+    text: `
+      <p>An der Wand hängt das Organigramm der Vereinten Nationen. Daneben klebt der Verteilerschlüssel der
+      Poststelle:</p>
+      <table>
+        <tr><th>Organ</th><th>Nummer</th><th>Was es kann</th></tr>
+        <tr><td><b>Generalversammlung</b></td><td><b>2</b></td><td>193 Delegierte, eine Stimme je Land. Prüft und genehmigt den Haushalt, wählt den Generalsekretär auf Vorschlag des Sicherheitsrats. <b>Ihre Beschlüsse binden niemanden</b> – sie haben politisches Gewicht, keine Rechtskraft.</td></tr>
+        <tr><td><b>Generalsekretär</b></td><td><b>4</b></td><td>Leitet die UNO, vermittelt in Konflikten, legt Friedenspläne vor, macht den Sicherheitsrat auf Gefahren für den Frieden aufmerksam.</td></tr>
+        <tr><td><b>Sicherheitsrat</b></td><td><b>7</b></td><td>15 Mitglieder. Beschließt Sanktionen, Beobachtermissionen und militärische Maßnahmen. <b>Seine Beschlüsse sind für alle Mitgliedstaaten verbindlich.</b> Eigene Truppen hat er nicht.</td></tr>
+      </table>`
+  },
+  protokolle: {
+    titel: "Abstimmungsprotokolle des Sicherheitsrats",
+    kurz: "Sieben Abstimmungen zu Daronien aus vier Jahren – und die Verfahrensregel",
+    text: `
+      <p>Ein Ordner mit den Protokollen aller Abstimmungen zu Daronien. Vorne eingeklebt die Verfahrensregel:</p>
+      <div class="note"><b>Abstimmungsregel:</b> Der Rat hat 15 Mitglieder. Ein Beschluss braucht
+      <b>mindestens 9 Ja-Stimmen</b> und <b>keine Gegenstimme eines ständigen Mitglieds</b>
+      (USA, Großbritannien, Frankreich, Russland, China) – eine solche Gegenstimme ist das Veto.
+      <b>Eine Enthaltung ist keine Gegenstimme.</b> Die zehn nichtständigen Mitglieder wechseln alle zwei
+      Jahre und haben kein Vetorecht.</div>`
+  },
+  tagebuch: {
+    titel: "Einsatztagebuch Daronien",
+    kurz: "Was die UNO in Daronien bisher getan hat – und die vier Handlungsmöglichkeiten",
+    text: `
+      <p>Das Einsatztagebuch der vergangenen vier Jahre. Auf der Innenseite des Deckels steht der Katalog der
+      Mittel, die der UNO zur Verfügung stehen:</p>
+      <table>
+        <tr><th>Nr.</th><th>Handlungsmöglichkeit</th><th>Womit sie arbeitet</th></tr>
+        <tr><td><b>1</b></td><td>Friedliche Beilegung von Streitigkeiten (Peace-Making)</td><td>Gespräche, Vermittler, Sondergesandte, Verhandlungen</td></tr>
+        <tr><td><b>2</b></td><td>Sanktionen</td><td>Embargo, Vermögenswerte einfrieren, Reiseverbote – Druck ohne Waffen</td></tr>
+        <tr><td><b>3</b></td><td>Militärisches Eingreifen (Peace Enforcement)</td><td>Blauhelme, Überwachung eines Waffenstillstands, Schutz von Zivilisten</td></tr>
+        <tr><td><b>4</b></td><td>Responsibility to Protect</td><td>Eingreifen, wenn ein Staat seine eigene Bevölkerung nicht vor Völkermord, Kriegsverbrechen oder Vertreibung schützt</td></tr>
+      </table>
+      <p class="small mut">Randnotiz: „Die Mittel folgen keiner festen Reihenfolge. In der Praxis wirken oft
+      mehrere gleichzeitig.“</p>`
+  },
+  notiz: {
+    titel: "Notizzettel der Vorgängerin",
+    kurz: "Unter der Kaffeemaschine geklemmt",
+    text: `
+      <p style="font-style:italic">„An die Nachfolge: Drei Dinge, die mich Wochen gekostet haben.</p>
+      <p style="font-style:italic">Erstens – ein Land ohne Krieg ist noch kein Land in Frieden. Schaut immer
+      nach, wer dort kein Wasser, keine Arbeit und kein faires Gericht bekommt.</p>
+      <p style="font-style:italic">Zweitens – im Rat scheitert eine Vorlage auf zwei völlig verschiedene Arten.
+      Entweder fehlen Stimmen, oder eine einzige Nein-Stimme kommt von der falschen Seite. Zählt erst, dann
+      schaut auf die Namen.</p>
+      <p style="font-style:italic">Drittens – wer verurteilt werden soll, muss nicht in den Ratssaal. Dafür
+      gibt es ein Organ, dessen Beschlüsse niemanden binden und das trotzdem gehört wird.“</p>`
+  }
+};
+
+/* ============================================================
+   RÄUME
+   ============================================================ */
+const RAEUME = [
+  /* Reihe 1 */
+  { id:"bib",    name:"Bibliothek",     lage:"Nordflügel",  typ:"fund", fund:"dossier", kurz:"Bibliothek",
+    text:"Eine stille Bibliothek mit Leseplätzen. In der Friedensforschung steht ein dünnes graues Heft quer im Regal, als hätte es jemand eilig zurückgestellt." },
+  { id:"charta", name:"Chartasaal",     lage:"Nordflügel",  typ:"fund", fund:"charta",
+    text:"Ein kleiner Saal mit einer Vitrine. Darin liegt die Charta der Vereinten Nationen. Auf dem Pult daneben: ein Blatt mit sieben abgeschriebenen Sätzen." },
+  { id:"archiv", name:"Archiv",         lage:"Nordflügel",  typ:"fund", fund:"protokolle",
+    text:"Kalt, fensterlos, Rollregale bis zur Decke. Im Fach „Daronien“ steht ein einzelner Ordner mit abgegriffenem Rücken." },
+  { id:"funk",   name:"Funkraum",       lage:"Nordflügel",  typ:"fund", fund:"tagebuch",
+    text:"Zwei Monitore laufen noch, der Stuhl ist weggeschoben. Auf dem Tisch liegt aufgeschlagen ein Einsatztagebuch, daneben ein kalter Becher Tee." },
+  /* Reihe 2 */
+  { id:"lage",   name:"Lagebildraum",   lage:"Mittelflügel",   typ:"freigabe", station:0, braucht:"dossier",
+    text:"An der Wand acht Meldungen aus Daronien und aus Ländern, die einen Krieg hinter sich haben. Das Freigabeterminal blinkt." },
+  { id:"recht",  name:"Rechtsreferat",  lage:"Mittelflügel",   typ:"freigabe", station:1, braucht:"charta",
+    text:"Aktenstapel bis zur Fensterbank. Jede Maßnahme des Rates muss sich auf die Charta stützen – das Terminal will wissen, ob ihr Ziele von Grundsätzen unterscheiden könnt." },
+  { id:"post",   name:"Poststelle",     lage:"Mittelflügel",   typ:"freigabe", station:2, braucht:"organ",
+    text:"Fünf Anfragen aus Daronien liegen im Eingangsfach. Jede muss an das richtige Organ gehen. Wer falsch verteilt, verliert Tage." },
+  { id:"rat",    name:"Ratssaal",       lage:"Mittelflügel",   typ:"freigabe", station:3, braucht:"protokolle",
+    text:"Der große runde Tisch, fünfzehn Plätze, die Namensschilder noch von gestern. Auf der Anzeigetafel: sieben alte Abstimmungen, Ergebnis jeweils ausgeblendet." },
+  /* Reihe 3 */
+  { id:"foyer",  name:"Foyer",          lage:"Südflügel", typ:"fund", fund:"organ",
+    text:"Die Eingangshalle. An der Stirnwand hängt das große Organigramm der Vereinten Nationen, daneben der Verteilerschlüssel der Poststelle." },
+  { id:"kueche", name:"Kaffeeküche",    lage:"Südflügel", typ:"fund", fund:"notiz", optional:true,
+    text:"Eine Küchenzeile, die Maschine ist noch warm. Unter der Maschine klemmt ein Zettel, mit der Hand beschrieben." },
+  { id:"eins",   name:"Einsatzzentrale",lage:"Südflügel", typ:"freigabe", station:4, braucht:"tagebuch",
+    text:"Die große Lagekarte Daroniens an der Wand, Nadeln an der Nordgrenze. Das letzte Terminal verlangt zweierlei: eine Einordnung und ein Urteil." },
+  { id:"tresor", name:"Tresorraum",     lage:"Südflügel", typ:"tresor",
+    text:"Eine Stahltür mit fünfstelligem Zahlenschloss. Dahinter liegt der Resolutionsentwurf." }
+];
+
+/* ============================================================
+   FREIGABEN (Rätsel)
+   ============================================================ */
+const STATIONEN = [
+  {
+    titel: "Freigabe: Lagebild",
+    regel: "<b>Die zwei Prüffragen aus dem Dossier:</b> Wird gekämpft? Wenn nein, fragt weiter: Werden alle Menschen fair behandelt und haben sie die gleichen Chancen? Nur wenn ihr beides mit Ja beantwortet, liegt positiver Frieden vor.",
+    auftrag: "Ordnet jede Meldung zu. <b>Der Code sind die Nummern der Meldungen mit positivem Frieden, in aufsteigender Reihenfolge.</b>",
+    optionen: ["negativer Frieden", "positiver Frieden"],
+    items: [
+      "In Daronien schweigen seit achtzehn Monaten die Waffen. In der Nordprovinz hat jede dritte Familie kein sauberes Wasser.",
+      "Regierung und Freie Front Keret haben einen Waffenstillstand unterzeichnet. An der Provinzgrenze stehen weiterhin bewaffnete Einheiten.",
+      "In Ostmaren wurden nach dem Krieg die Schulen wieder aufgebaut, ehemalige Kämpfer erhalten eine Ausbildung, eine unabhängige Kommission arbeitet die Verbrechen auf.",
+      "In Daronien erhalten Keret kaum Stellen im Staatsdienst. Gewalt zwischen den Bevölkerungsgruppen hat es seit über einem Jahr nicht mehr gegeben.",
+      "In Tavien schützt ein Gesetz die Sprache der Minderheit, Streit über Landbesitz wird vor unabhängigen Gerichten geklärt, bewaffnete Auseinandersetzungen gibt es nicht.",
+      "Sorvanien hat seit vierzig Jahren keinen Krieg geführt. Frauen brauchen dort für eine Arbeitsstelle die Zustimmung ihres Mannes.",
+      "Die Regierung Daroniens hat der Freien Front Keret einen Vertrag angeboten. Über Kupfereinnahmen und Wasserrechte steht darin nichts.",
+      "In Belgora erhalten alle Kinder kostenlos Schulbildung, Wahlen sind frei, die Gerichte sind unabhängig."
+    ],
+    code: "358", codeHinweis: "Drei Ziffern", ziffer: "3",
+    zifferGrund: "Anzahl der Meldungen mit positivem Frieden",
+    hinweise: [
+      "Sechs der acht Meldungen beschreiben Orte, an denen nicht gekämpft wird. Das allein entscheidet noch nichts.",
+      "Prüft bei jeder dieser Meldungen die zweite Frage: Gibt es einen Satz über fehlendes Wasser, fehlende Arbeit, fehlende Rechte oder ungelöste Streitursachen? Dann ist es strukturelle Gewalt.",
+      "Nur drei Meldungen nennen ausdrücklich Gerechtigkeit, gleiche Chancen oder die Aufarbeitung von Unrecht. Ihre Nummern bilden den Code."
+    ],
+    bericht: "<b>Abschnitt A – Lagebeurteilung.</b> Daronien hat einen Waffenstillstand, aber keinen Frieden im Sinne Galtungs: Wasser, Arbeit und unabhängige Gerichte fehlen der Provinz Keret. Das Lagezentrum stuft die Lage als <b>negativen Frieden mit anhaltender struktureller Gewalt</b> ein."
+  },
+  {
+    titel: "Freigabe: Rechtsgrundlage",
+    regel: "<b>Faustregel aus dem Charta-Auszug:</b> Ein Ziel sagt, <i>wohin</i> die Vereinten Nationen wollen. Ein Grundsatz sagt, <i>wie</i> die Staaten unterwegs miteinander umgehen sollen.",
+    auftrag: "Ordnet jeden Satz zu. <b>Der Code sind die Nummern der Grundsätze, in aufsteigender Reihenfolge.</b>",
+    optionen: ["Ziel", "Grundsatz"],
+    items: [
+      "Den Weltfrieden und die internationale Sicherheit wahren.",
+      "Staaten sollen ihre Streitigkeiten mit friedlichen Mitteln beilegen.",
+      "Freundschaftliche Beziehungen zwischen den Nationen entwickeln.",
+      "Alle Mitgliedstaaten sind souverän und untereinander gleichberechtigt.",
+      "Kein Staat darf einem anderen Gewalt androhen oder Gewalt anwenden.",
+      "Die internationale Zusammenarbeit bei wirtschaftlichen und sozialen Problemen fördern.",
+      "Die Vereinten Nationen mischen sich nicht in Angelegenheiten ein, die zur inneren Zuständigkeit eines Staates gehören."
+    ],
+    code: "2457", codeHinweis: "Vier Ziffern", ziffer: "4",
+    zifferGrund: "Anzahl der Grundsätze",
+    hinweise: [
+      "Drei Sätze beginnen sinngemäß mit „wahren“, „entwickeln“, „fördern“. Das sind Richtungen, keine Umgangsregeln.",
+      "Vier Sätze sagen, was Staaten tun dürfen oder nicht dürfen. Achtet auf „sollen“, „darf nicht“, „sind gleichberechtigt“, „mischen sich nicht ein“.",
+      "Die Grundsätze sind die Sätze 2, 4, 5 und 7. Setzt die Ziffern in dieser Reihenfolge zusammen."
+    ],
+    bericht: "<b>Abschnitt B – Rechtsgrundlage.</b> Ein Eingreifen in Daronien berührt zwei Grundsätze gleichzeitig: das Gewaltverbot und die Nichteinmischung in innere Angelegenheiten. Genau dieses Spannungsfeld muss der Rat auflösen."
+  },
+  {
+    titel: "Freigabe: Verteilung",
+    regel: "<b>Organschlüssel:</b> Generalversammlung = <b>2</b> · Generalsekretär = <b>4</b> · Sicherheitsrat = <b>7</b>",
+    auftrag: "Ordnet jede Anfrage dem zuständigen Organ zu. <b>Der Code sind die fünf Organziffern in der Reihenfolge der Anfragen A bis E.</b>",
+    optionen: ["Generalversammlung (2)", "Generalsekretär (4)", "Sicherheitsrat (7)"],
+    praefix: ["A", "B", "C", "D", "E"],
+    items: [
+      "„Wir brauchen eine für alle Mitgliedstaaten verbindliche Entscheidung über ein Waffenembargo gegen Sorvanien.“",
+      "„Jemand soll zwischen der Regierung und der Freien Front Keret vermitteln und einen Friedensplan vorlegen.“",
+      "„Der Haushalt der Vereinten Nationen für das kommende Jahr muss geprüft und genehmigt werden.“",
+      "„Das Vorgehen Daroniens soll von möglichst vielen Staaten öffentlich verurteilt werden. Eine bindende Wirkung ist dafür nicht nötig.“",
+      "„Zur Überwachung des Waffenstillstands sollen Blauhelme an die Provinzgrenze entsandt werden.“"
+    ],
+    code: "74227", codeHinweis: "Fünf Ziffern", ziffer: "2",
+    zifferGrund: "Anzahl der Anfragen an die Generalversammlung",
+    hinweise: [
+      "Nur ein Organ kann Entscheidungen treffen, die alle Mitgliedstaaten befolgen müssen. Zwei der fünf Anfragen verlangen genau das.",
+      "Anfrage D enthält den entscheidenden Halbsatz: eine bindende Wirkung ist nicht nötig. Damit ist nicht der Sicherheitsrat gemeint.",
+      "Vermitteln, Friedenspläne vorlegen und den Rat auf Gefahren aufmerksam machen – das sind Aufgaben des Generalsekretärs. Hier trifft das genau einmal zu."
+    ],
+    bericht: "<b>Abschnitt C – Verfahrensweg.</b> Das Embargo und die Beobachtermission gehen an den Sicherheitsrat, die Vermittlung an den Generalsekretär. Die Generalversammlung kann Daronien verurteilen – ihre Beschlüsse binden jedoch niemanden."
+  },
+  {
+    titel: "Freigabe: Beschlusslage",
+    regel: "<b>Abstimmungsregel aus den Protokollen:</b> 15 Mitglieder. Ein Beschluss braucht <b>mindestens 9 Ja-Stimmen</b> und <b>keine Gegenstimme eines ständigen Mitglieds</b> (USA, Großbritannien, Frankreich, Russland, China). <b>Eine Enthaltung ist keine Gegenstimme.</b>",
+    auftrag: "Entscheidet für jede Abstimmung. <b>Der Code sind die Nummern der angenommenen Resolutionen, in aufsteigender Reihenfolge.</b>",
+    optionen: ["angenommen", "abgelehnt"],
+    praefix: ["Res. 1", "Res. 2", "Res. 3", "Res. 4", "Res. 5", "Res. 6", "Res. 7"],
+    items: [
+      "10 Ja · 4 Nein · 1 Enthaltung. Unter den Nein-Stimmen: Russland.",
+      "9 Ja · 2 Nein · 4 Enthaltungen. Von den ständigen Mitgliedern stimmten USA, Großbritannien und Frankreich mit Ja, Russland und China enthielten sich.",
+      "8 Ja · 3 Nein · 4 Enthaltungen. Kein ständiges Mitglied hat mit Nein gestimmt.",
+      "12 Ja · 0 Nein · 3 Enthaltungen, darunter China und Frankreich.",
+      "14 Ja · 1 Nein. Die Nein-Stimme kam von den USA.",
+      "9 Ja · 6 Nein · 0 Enthaltungen. Unter den Nein-Stimmen: Großbritannien.",
+      "11 Ja · 1 Nein · 3 Enthaltungen. Die Nein-Stimme kam von Japan."
+    ],
+    code: "247", codeHinweis: "Drei Ziffern", ziffer: "3",
+    zifferGrund: "Anzahl der angenommenen Resolutionen",
+    hinweise: [
+      "Prüft jede Abstimmung in zwei Schritten: erstens die Zahl der Ja-Stimmen, zweitens, wer mit Nein gestimmt hat.",
+      "Res. 3 scheitert nicht an einem Veto. Zählt noch einmal die Ja-Stimmen und vergleicht mit der nötigen Zahl.",
+      "Japan ist kein ständiges Mitglied – es gehört zu den zehn, die alle zwei Jahre wechseln. Seine Nein-Stimme ist also kein Veto."
+    ],
+    bericht: "<b>Abschnitt D – Beschlusslage.</b> Dreimal fand der Rat eine Mehrheit und entschied. Dreimal scheiterte eine Mehrheit am Veto eines einzigen ständigen Mitglieds. Einmal fehlte schlicht die neunte Stimme."
+  },
+  {
+    titel: "Freigabe: Bewertung",
+    regel: "<b>Die vier Handlungsmöglichkeiten aus dem Einsatztagebuch:</b> <b>1</b> Friedliche Beilegung (Peace-Making) · <b>2</b> Sanktionen · <b>3</b> Militärisches Eingreifen (Peace Enforcement, Blauhelme) · <b>4</b> Responsibility to Protect",
+    auftrag: "<b>Teil 1:</b> Ordnet jede Maßnahme einer Handlungsmöglichkeit zu. Die vier Ziffern in der Reihenfolge M1 bis M4 sind der erste Teil des Codes.",
+    optionen: ["1 Friedliche Beilegung", "2 Sanktionen", "3 Militärisches Eingreifen", "4 Responsibility to Protect"],
+    praefix: ["M1", "M2", "M3", "M4"],
+    items: [
+      "Nach dem Waffenstillstand überwachen 3.000 Blauhelme die Provinzgrenze zu Sorvanien.",
+      "Ein Sondergesandter des Generalsekretärs führt acht Monate lang Gespräche zwischen Regierung und Freier Front Keret.",
+      "Nach Berichten über die gezielte Vertreibung ganzer Keret-Dörfer beschließt der Rat, die Zivilbevölkerung notfalls mit Gewalt zu schützen.",
+      "Der Rat verhängt ein Waffenembargo gegen Sorvanien und lässt die Konten der Anführer einfrieren."
+    ],
+    teil2: {
+      frage: "<b>Teil 2 – Urteil:</b> Das Waffenembargo (M4) hat den Krieg nicht beendet. Welche der vier Begründungen ist fachlich tragfähig? Ihre Nummer ist die fünfte Stelle des Codes.",
+      optionen: [
+        "Das Embargo war wirkungslos, weil Sanktionen grundsätzlich nie etwas bringen.",
+        "Gemessen an der Wirksamkeit reichte das Embargo nicht aus: Die Freie Front Keret bezog weiterhin Waffen über die offene Nordgrenze, und die Kämpfe gingen vierzehn Monate weiter.",
+        "Das Embargo war unverhältnismäßig, weil Sanktionen immer die Falschen treffen.",
+        "Das Embargo war erfolgreich, denn vierzehn Monate später kam es zum Waffenstillstand."
+      ]
+    },
+    code: "31422", codeHinweis: "Fünf Ziffern: vier aus Teil 1, eine aus Teil 2", ziffer: "4",
+    zifferGrund: "Anzahl der Handlungsmöglichkeiten, die die UNO in Daronien eingesetzt hat",
+    hinweise: [
+      "Teil 1: Zwei der vier Maßnahmen setzen keine Gewalt und keinen wirtschaftlichen Druck ein – sucht zuerst diese heraus.",
+      "Teil 1: Blauhelme gehören zum militärischen Eingreifen, auch wenn sie nur überwachen. Der Schutz vor Vertreibung ist der Kern der Responsibility to Protect.",
+      "Teil 2: Eine tragfähige Begründung nennt ein Kriterium beim Namen, belegt es am Fall und zieht eine Folgerung. Pauschale Sätze über Sanktionen „grundsätzlich“ leisten das nicht."
+    ],
+    bericht: "<b>Abschnitt E – Bewertung.</b> Die UNO hat in Daronien alle vier Handlungsmöglichkeiten eingesetzt. Die milderen Mittel scheiterten an der offenen Nordgrenze – das Embargo war nur so stark wie seine Kontrolle. Erst Vermittlung und Beobachtermission zusammen brachten den Waffenstillstand."
+  }
+];
+
+/* ============================================================
+   ZUSTAND
+   ============================================================ */
+const S = { gruppe:"", hier:null, besucht:[], inventar:[], geloest:[], hinweiseGenutzt:0,
+            offeneHinweise:{}, wahl:{}, start:0, laufend:false, fertig:false };
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const hat = k => S.inventar.includes(k);
+const raum = id => RAEUME.find(x => x.id === id);
+
+function speichern(){ try{ localStorage.setItem("daronien2", JSON.stringify(S)); }catch(e){} }
+function laden(){
+  try{ const o = JSON.parse(localStorage.getItem("daronien2") || "null");
+       if(!o || !o.laufend) return false; Object.assign(S, o); return true; }catch(e){ return false; }
+}
+
+function restzeit(){ return S.laufend ? Math.max(0, GESAMTZEIT - Math.floor((Date.now()-S.start)/1000)) : GESAMTZEIT; }
+function kopfAktualisieren(){
+  const t = restzeit(), m = String(Math.floor(t/60)).padStart(2,"0"), s = String(t%60).padStart(2,"0");
+  const c = $("chipTime");
+  if(!S.fertig){ c.innerHTML = t>0 ? "Sitzung in <b>"+m+":"+s+"</b>" : "<b>Sitzung läuft</b>"; c.classList.toggle("alarm", t<=300); }
+  const pflicht = Object.keys(FUNDE).filter(k => k !== "notiz").length;
+  const habe = S.inventar.filter(k => k !== "notiz").length;
+  $("chipBag").innerHTML = "Beweismappe <b>" + habe + "/" + pflicht + "</b>";
+  $("chipHints").innerHTML = "Hinweise <b>" + (HINWEIS_BUDGET - S.hinweiseGenutzt) + "</b>";
+  $("chipProg").innerHTML = "Freigaben <b>" + S.geloest.length + "/5</b>";
+  $("barFill").style.width = (S.geloest.length/5*100) + "%";
+  $("grpLabel").textContent = S.gruppe || "Krisenstab";
+}
+setInterval(() => { if(S.laufend && !S.fertig) kopfAktualisieren(); }, 1000);
+
+function zeige(id){
+  ["scr-start","scr-plan","scr-room","scr-done"].forEach(x => $(x).classList.add("hidden"));
+  $(id).classList.remove("hidden");
+  window.scrollTo({ top: 0 });
+}
+
+/* ============================================================
+   GRUNDRISS ALS ZEICHNUNG
+   ============================================================ */
+const GEO = {
+  bib:   {x:34,  y:34,  w:242, h:172, tuer:"unten"},
+  charta:{x:284, y:34,  w:206, h:172, tuer:"unten"},
+  archiv:{x:498, y:34,  w:218, h:172, tuer:"unten"},
+  funk:  {x:724, y:34,  w:242, h:172, tuer:"unten"},
+  lage:  {x:34,  y:276, w:242, h:172, tuer:"oben"},
+  recht: {x:284, y:276, w:206, h:172, tuer:"oben"},
+  post:  {x:498, y:276, w:218, h:172, tuer:"oben"},
+  rat:   {x:724, y:276, w:242, h:172, tuer:"oben"},
+  foyer: {x:34,  y:518, w:242, h:154, tuer:"oben"},
+  kueche:{x:284, y:518, w:206, h:154, tuer:"oben"},
+  eins:  {x:498, y:518, w:218, h:154, tuer:"oben"},
+  tresor:{x:724, y:518, w:242, h:154, tuer:"oben"}
+};
+
+/* Einrichtung je Raum, Koordinaten relativ zur Raumecke */
+function gitter(x, y, sp, ze, bw, bh, gx, gy){
+  let o = "";
+  for(let r = 0; r < ze; r++) for(let c = 0; c < sp; c++)
+    o += '<rect class="furf" x="' + (x + c*gx) + '" y="' + (y + r*gy) + '" width="' + bw + '" height="' + bh + '" rx="2"/>';
+  return o;
+}
+const MOEBEL = {
+  bib: '<rect class="furf" x="18" y="68" width="92" height="13" rx="2"/><rect class="furf" x="18" y="88" width="92" height="13" rx="2"/>' +
+       '<rect class="furf" x="18" y="108" width="92" height="13" rx="2"/>' +
+       '<rect class="furf" x="146" y="74" width="76" height="44" rx="4"/>' +
+       '<circle class="fur" cx="160" cy="132" r="9"/><circle class="fur" cx="208" cy="132" r="9"/>',
+  charta: '<rect class="furf" x="22" y="70" width="74" height="36" rx="3"/><line class="fur" x1="22" y1="70" x2="96" y2="106"/>' +
+       '<path class="furf" d="M126 102 l20 -30 h22 l-20 30 z"/>' +
+       '<line class="fur" x1="22" y1="128" x2="178" y2="128"/><line class="fur" x1="22" y1="144" x2="178" y2="144"/>',
+  archiv: '<rect class="furf" x="18" y="66" width="182" height="12" rx="2"/><rect class="furf" x="18" y="86" width="182" height="12" rx="2"/>' +
+       '<rect class="furf" x="18" y="106" width="182" height="12" rx="2"/><rect class="furf" x="18" y="126" width="182" height="12" rx="2"/>',
+  funk: '<rect class="furf" x="22" y="98" width="124" height="32" rx="3"/>' +
+       '<rect class="furf" x="32" y="72" width="46" height="26" rx="2"/><rect class="furf" x="92" y="72" width="46" height="26" rx="2"/>' +
+       '<circle class="fur" cx="84" cy="148" r="9"/>' +
+       '<path class="fur" d="M192 140 V88 M192 88 l-18 -24 M192 88 l18 -24"/><path class="fur" d="M176 112 a22 22 0 0 1 32 0"/>',
+  lage: '<rect class="fur" x="18" y="70" width="152" height="66" rx="3"/>' + gitter(28, 80, 4, 2, 28, 20, 36, 28) +
+       '<rect class="furf" x="192" y="92" width="34" height="46" rx="4"/><line class="fur" x1="200" y1="104" x2="218" y2="104"/>' +
+       '<line class="fur" x1="200" y1="114" x2="218" y2="114"/>',
+  recht: '<rect class="furf" x="20" y="94" width="92" height="34" rx="3"/><circle class="fur" cx="66" cy="146" r="9"/>' +
+       '<rect class="furf" x="134" y="70" width="48" height="12" rx="2"/><rect class="furf" x="134" y="86" width="48" height="12" rx="2"/>' +
+       '<rect class="furf" x="134" y="102" width="48" height="12" rx="2"/><rect class="furf" x="134" y="118" width="48" height="12" rx="2"/>',
+  post: gitter(20, 66, 4, 3, 40, 20, 46, 26) + '<rect class="furf" x="20" y="140" width="178" height="18" rx="3"/>',
+  rat: '<circle class="furf" cx="121" cy="112" r="44"/>' +
+       (function(){ let o = ""; for(let i = 0; i < 15; i++){ const a = i/15*2*Math.PI - Math.PI/2;
+         o += '<circle class="fur" cx="' + (121+Math.cos(a)*60).toFixed(1) + '" cy="' + (112+Math.sin(a)*60).toFixed(1) + '" r="7"/>'; } return o; })(),
+  foyer: '<path class="furf" d="M28 106 h96 a12 12 0 0 1 12 12 v16 h-120 v-16 a12 12 0 0 1 12 -12 z"/>' +
+       '<rect class="fur" x="166" y="60" width="56" height="50" rx="3"/>' +
+       '<rect class="furf" x="186" y="66" width="16" height="10" rx="1"/>' +
+       '<path class="fur" d="M194 76 v8 M174 92 v-8 h40 v8"/>' +
+       '<rect class="furf" x="168" y="92" width="14" height="9" rx="1"/><rect class="furf" x="207" y="92" width="14" height="9" rx="1"/>',
+  kueche: '<rect class="furf" x="20" y="108" width="156" height="22" rx="3"/>' +
+       '<rect class="furf" x="30" y="78" width="28" height="30" rx="3"/><line class="fur" x1="36" y1="100" x2="52" y2="100"/>' +
+       '<circle class="fur" cx="82" cy="94" r="8"/><circle class="fur" cx="104" cy="94" r="8"/>' +
+       '<rect class="fur" x="130" y="76" width="44" height="30" rx="3"/>',
+  eins: '<rect class="fur" x="18" y="58" width="120" height="58" rx="3"/>' +
+       '<path class="fur" d="M30 100 q22 -30 46 -16 q24 14 50 -14"/>' +
+       '<circle class="furf" cx="56" cy="80" r="5"/><circle class="furf" cx="88" cy="92" r="5"/><circle class="furf" cx="114" cy="74" r="5"/>' +
+       '<rect class="furf" x="156" y="74" width="46" height="46" rx="4"/>' +
+       '<circle class="fur" cx="179" cy="136" r="9"/>',
+  tresor: '<rect class="furf" x="58" y="56" width="126" height="86" rx="6"/>' +
+       '<circle class="fur" cx="113" cy="99" r="23"/><circle class="furf" cx="113" cy="99" r="7"/>' +
+       '<path class="fur" d="M113 76 v10 M113 112 v10 M90 99 h10 M126 99 h10"/>' +
+       '<line class="fur" x1="152" y1="99" x2="174" y2="99"/>'
+};
+
+function wandPfad(w, h, tuer){
+  const g = 46, m = (tuer === "oben" || tuer === "unten") ? w/2 : h/2;
+  const a = (m - g/2).toFixed(0), b = (m + g/2).toFixed(0);
+  if(tuer === "unten") return "M0 " + h + " V0 H" + w + " V" + h + " H" + b + " M" + a + " " + h + " H0";
+  return "M0 0 H" + a + " M" + b + " 0 H" + w + " V" + h + " H0 V0";
+}
+function tuerBogen(w, h, tuer){
+  /* kurzer Türbogen, damit er die Raumbeschriftung nicht kreuzt */
+  const g = 46, a = w/2 - g/2, r = 22;
+  return tuer === "unten"
+    ? '<path class="dr" d="M' + a + ' ' + h + ' a' + r + ' ' + r + ' 0 0 0 ' + r + ' -' + r + '"/>'
+    : '<path class="dr" d="M' + a + ' 0 a' + r + ' ' + r + ' 0 0 1 ' + r + ' ' + r + '"/>';
+}
+const SCHLOSS = x => '<g class="fur" transform="translate(' + x + ',14)"><rect x="0" y="7" width="15" height="12" rx="2"/>' +
+  '<path d="M3.5 7 V4.5 a4 4 0 0 1 8 0 V7"/></g>';
+const HAKEN = x => '<path class="fur" style="stroke:#1E6B4F;stroke-width:3" d="M' + x + ' 20 l5 6 l10 -13"/>';
+
+function fpZeichnen(){
+  let d = '<defs><pattern id="hatch" width="12" height="12" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">' +
+          '<rect width="12" height="12" fill="#EDF2F7"/><line x1="0" y1="0" x2="0" y2="12" stroke="#DCE5EC" stroke-width="5"/></pattern></defs>';
+  d += '<rect class="bldg" x="24" y="24" width="952" height="658" rx="6"/>';
+  d += '<rect class="corr" x="34" y="214" width="932" height="54"/>';
+  d += '<rect class="corr" x="34" y="456" width="932" height="54"/>';
+  d += '<text class="corrlbl" x="500" y="246" text-anchor="middle">F L U R</text>';
+  d += '<text class="corrlbl" x="500" y="488" text-anchor="middle">F L U R</text>';
+  d += '<path class="wl" style="stroke:#8FA3B4;stroke-width:4" d="M112 682 v12 M198 682 v12"/>';
+  d += '<text class="entry" x="155" y="712" text-anchor="middle">H A U P T E I N G A N G</text>';
+
+  RAEUME.forEach(R => {
+    const G = GEO[R.id];
+    let cls = "rm", kurz = "", glyph = "";
+    if(R.typ === "fund"){
+      if(hat(R.fund)){ cls += " found"; kurz = "gesichert"; glyph = HAKEN(G.w - 40); }
+      else kurz = S.besucht.includes(R.id) ? "hier liegt etwas" : "";
+    } else if(R.typ === "freigabe"){
+      if(S.geloest.includes(R.station)){ cls += " done"; kurz = "freigegeben · Ziffer " + STATIONEN[R.station].ziffer; glyph = HAKEN(G.w - 40); }
+      else if(!hat(R.braucht)){ cls += " locked"; kurz = "verschlossen"; glyph = SCHLOSS(G.w - 38); }
+      else kurz = "Freigabe offen";
+    } else {
+      if(S.geloest.length >= 5) kurz = "Zahlenschloss bereit";
+      else { cls += " locked"; kurz = S.geloest.length + " von 5 Freigaben"; glyph = SCHLOSS(G.w - 38); }
+    }
+    d += '<g class="' + cls + '" data-r="' + R.id + '" transform="translate(' + G.x + ',' + G.y + ')" ' +
+         'role="button" tabindex="0" aria-label="' + esc(R.name) + (kurz ? ", " + esc(kurz) : "") + '">' +
+         '<rect class="flr" x="0" y="0" width="' + G.w + '" height="' + G.h + '"/>' +
+         '<path class="wl" d="' + wandPfad(G.w, G.h, G.tuer) + '"/>' + tuerBogen(G.w, G.h, G.tuer) +
+         (MOEBEL[R.id] || "") + glyph +
+         '<text class="nm" x="16" y="30">' + esc(R.name) + "</text>" +
+         '<text class="ss" x="16" y="50">' + esc(kurz) + "</text>";
+    if(S.hier === R.id){
+      const cx = G.w - 28, cy = G.h - 26;
+      d += '<circle class="here-ring" cx="' + cx + '" cy="' + cy + '" r="13"/><circle class="here-dot" cx="' + cx + '" cy="' + cy + '" r="6"/>';
+    }
+    d += "</g>";
+  });
+  const fp = $("fp");
+  fp.innerHTML = d;
+  fp.querySelectorAll("g.rm").forEach(g => {
+    const go = () => raumZeigen(g.dataset.r);
+    g.addEventListener("click", go);
+    g.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); go(); } });
+  });
+}
+
+/* ============================================================
+   GRUNDRISS (Kacheln, schmale Geräte)
+   ============================================================ */
+function planZeichnen(){
+  fpZeichnen();
+  let h = "";
+  RAEUME.forEach((R, i) => {
+    if(i === 4 || i === 8) h += '<div class="flur">Flur</div>';
+    let cls = "room", tag = "", status = "";
+    if(R.typ === "fund"){
+      if(hat(R.fund)){ cls += " found"; tag = "gesichert"; status = FUNDE[R.fund].titel; }
+      else if(S.besucht.includes(R.id)){ status = "hier liegt etwas"; }
+      else { status = R.lage; }
+    } else if(R.typ === "freigabe"){
+      if(S.geloest.includes(R.station)){ cls += " done"; tag = "freigegeben"; status = "Ziffer " + STATIONEN[R.station].ziffer; }
+      else if(!hat(R.braucht)){ cls += " locked"; tag = "zu";
+        status = S.besucht.includes(R.id) ? "braucht: " + FUNDE[R.braucht].titel : R.lage; }
+      else { status = "Freigabe offen"; }
+    } else {
+      if(S.geloest.length >= 5){ status = "Zahlenschloss bereit"; }
+      else { cls += " locked"; tag = "zu"; status = S.geloest.length + " von 5 Freigaben"; }
+    }
+    if(S.hier === R.id) cls += " here";
+    h += '<button class="' + cls + '" data-r="' + R.id + '">' +
+         (tag ? '<span class="tag">' + tag + "</span>" : "") +
+         '<span class="rn">' + esc(R.name) + '</span><span class="rs">' + esc(status) + "</span></button>";
+  });
+  $("plan").innerHTML = h;
+  $("plan").querySelectorAll(".room").forEach(b => b.onclick = () => raumZeigen(b.dataset.r));
+
+  const fehlt = Object.keys(FUNDE).filter(k => k !== "notiz" && !hat(k)).length;
+  let tip = "";
+  if(S.geloest.length >= 5) tip = '<div class="ok"><b>Alle fünf Freigaben erteilt.</b> Der Tresorraum ist jetzt offen.</div>';
+  else if(fehlt === 5) tip = '<div class="note">Noch kein einziges Dokument gesichert. Die Freigaberäume bleiben zu, bis ihr die passenden Unterlagen dabeihabt.</div>';
+  else if(fehlt > 0) tip = '<div class="note">Noch <b>' + fehlt + '</b> Unterlage' + (fehlt===1?"":"n") + ' im Haus, die ihr noch nicht habt.</div>';
+  $("planHinweis").innerHTML = tip;
+  $("planTitle").textContent = S.hier ? "Grundriss" : "Wohin geht ihr?";
+  kopfAktualisieren();
+}
+
+/* ============================================================
+   RAUM
+   ============================================================ */
+function zurueck(){ return '<p style="margin-top:24px"><button class="btn ghost" id="btnBack">Zurück auf den Flur</button></p>'; }
+function bindBack(){ const b = $("btnBack"); if(b) b.onclick = () => { zeige("scr-plan"); planZeichnen(); }; }
+
+function raumZeigen(id){
+  const R = raum(id);
+  S.hier = id;
+  if(!S.besucht.includes(id)) S.besucht.push(id);
+  speichern();
+  zeige("scr-room");
+
+  if(R.typ === "fund") return fundRaum(R);
+  if(R.typ === "tresor") return tresorRaum(R);
+  return freigabeRaum(R);
+}
+
+function kopf(R, extra){
+  return '<p class="eyebrow">' + esc(R.lage) + (extra ? " · " + esc(extra) : "") + "</p><h1>" + esc(R.name) + "</h1>";
+}
+
+function fundRaum(R){
+  const F = FUNDE[R.fund];
+  let h = kopf(R);
+  h += '<p class="lead">' + esc(R.text) + "</p>";
+  if(hat(R.fund)){
+    h += '<div class="find"><b>' + esc(F.titel) + "</b> liegt bereits in eurer Beweismappe. Ihr könnt es dort jederzeit nachlesen.</div>";
+    h += '<div class="card">' + F.text + "</div>";
+  } else {
+    h += '<div class="find"><b>Ihr habt etwas gefunden:</b> ' + esc(F.titel) + ' – ' + esc(F.kurz) + ".</div>";
+    h += '<p><button class="btn gold" id="btnTake">In die Beweismappe legen und lesen</button></p>';
+  }
+  h += zurueck();
+  $("scr-room").innerHTML = h;
+  const bt = $("btnTake");
+  if(bt) bt.onclick = () => {
+    if(!hat(R.fund)) S.inventar.push(R.fund);
+    speichern(); raumZeigen(R.id);
+  };
+  bindBack(); kopfAktualisieren();
+}
+
+function tresorRaum(R){
+  let h = kopf(R);
+  h += '<p class="lead">' + esc(R.text) + "</p>";
+  if(S.geloest.length < 5){
+    h += '<div class="note"><b>Das Schloss bleibt stumm.</b> Es verlangt fünf Ziffern – eine aus jeder Freigabe. Ihr habt bisher ' +
+         S.geloest.length + " von fünf.</div>";
+    h += zurueck(); $("scr-room").innerHTML = h; bindBack(); return;
+  }
+  h += '<div class="stationlist">';
+  STATIONEN.forEach((st, n) => {
+    h += '<div class="st"><div class="dot">' + (n+1) + '</div><div class="t"><b>' + esc(st.titel) +
+         "</b><span>" + esc(st.zifferGrund) + '</span></div><div class="z">' + esc(st.ziffer) + "</div></div>";
+  });
+  h += "</div>";
+  h += '<div class="codebox"><h3>Zahlenschloss</h3><p>Fünf Ziffern, in der Reihenfolge der Freigaben 1 bis 5.</p>' +
+       '<div class="codeline"><input type="text" id="finalInput" maxlength="5" inputmode="numeric" autocomplete="off" placeholder="–––––">' +
+       '<button class="btn" id="finalCheck">Öffnen</button><span class="tries" id="finalMsg"></span></div></div>';
+  h += zurueck();
+  $("scr-room").innerHTML = h;
+  $("finalCheck").onclick = finalPruefen;
+  $("finalInput").onkeydown = e => { if(e.key === "Enter") finalPruefen(); };
+  $("finalInput").focus({ preventScroll:true });
+  bindBack();
+}
+
+function freigabeRaum(R){
+  const st = STATIONEN[R.station], i = R.station;
+
+  if(S.geloest.includes(i)){
+    let h = kopf(R, "erledigt");
+    h += '<div class="ok">' + st.bericht + "</div>";
+    h += "<h2>Eure Freigabeziffer</h2><p>" + esc(st.zifferGrund) + ':</p><div class="digits"><div class="digit">' + esc(st.ziffer) + "</div></div>";
+    h += zurueck(); $("scr-room").innerHTML = h; bindBack(); return;
+  }
+  if(!hat(R.braucht)){
+    const F = FUNDE[R.braucht];
+    let h = kopf(R, "verschlossen");
+    h += '<p class="lead">' + esc(R.text) + "</p>";
+    h += '<div class="note"><b>Das Terminal verweigert die Eingabe.</b> Auf dem Display steht: „Ohne <i>' +
+         esc(F.titel) + '</i> keine Freigabe." Das Dokument liegt irgendwo im Haus – sucht weiter.</div>';
+    h += zurueck(); $("scr-room").innerHTML = h; bindBack(); return;
+  }
+
+  const w = S.wahl[i] || {}, offen = S.offeneHinweise[i] || 0, pre = st.praefix;
+  let h = kopf(R, "Freigabe " + (i+1) + " von 5");
+  h += '<p class="lead">' + esc(R.text) + "</p>";
+  h += '<div class="note">' + st.regel + "</div>";
+  h += '<p class="small mut">Grundlage: ' + esc(FUNDE[R.braucht].titel) + ' – jederzeit in der Beweismappe nachlesbar.</p>';
+  h += "<p>" + st.auftrag + "</p>";
+
+  st.items.forEach((text, n) => {
+    const label = pre ? pre[n] : String(n+1);
+    h += '<div class="item"><div class="txt"><div class="num">' + esc(label) + "</div><div>" + esc(text) + '</div></div><div class="opts">';
+    st.optionen.forEach((o, k) => {
+      h += '<button class="opt' + (w["i"+n] === k ? " sel" : "") + '" data-i="' + n + '" data-k="' + k + '">' + esc(o) + "</button>";
+    });
+    h += "</div></div>";
+  });
+  if(st.teil2){
+    h += '<h3 style="margin-top:26px">' + st.teil2.frage + "</h3>";
+    st.teil2.optionen.forEach((o, n) => {
+      h += '<div class="item"><div class="txt"><div class="num">' + (n+1) + "</div><div>" + esc(o) + '</div></div>' +
+           '<div class="opts"><button class="opt' + (w["t2"] === n ? " sel" : "") + '" data-t2="' + n + '">auswählen</button></div></div>';
+    });
+  }
+
+  h += '<h3 style="margin-top:26px">Hinweise</h3>';
+  for(let k = 0; k < offen; k++) h += '<div class="hint"><b>Tipp ' + (k+1) + ":</b> " + esc(st.hinweise[k]) + "</div>";
+  if(offen < st.hinweise.length){
+    h += S.hinweiseGenutzt < HINWEIS_BUDGET
+      ? '<p><button class="btn ghost small" id="btnHint">Tipp ' + (offen+1) + " anfordern · verbleibend: " + (HINWEIS_BUDGET - S.hinweiseGenutzt) + "</button></p>"
+      : '<p class="small mut">Euer Krisenstab hat alle sechs Hinweise verbraucht. Jetzt hilft nur noch Nachdenken.</p>';
+  } else h += '<p class="small mut">Für diese Freigabe gibt es keine weiteren Tipps.</p>';
+
+  h += '<div class="codebox"><h3>Freigabecode eingeben</h3><p>' + esc(st.codeHinweis) + '.</p>' +
+       '<div class="codeline"><input type="text" id="inp" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="––––">' +
+       '<button class="btn" id="btnCheck">Prüfen</button><span class="tries" id="msg"></span></div></div>';
+  h += zurueck();
+  $("scr-room").innerHTML = h;
+
+  $("scr-room").querySelectorAll(".opt[data-i]").forEach(b => b.onclick = () => {
+    const n = b.dataset.i; S.wahl[i] = S.wahl[i] || {};
+    S.wahl[i]["i"+n] = (S.wahl[i]["i"+n] === +b.dataset.k) ? undefined : +b.dataset.k;
+    speichern(); freigabeRaum(R);
+  });
+  $("scr-room").querySelectorAll(".opt[data-t2]").forEach(b => b.onclick = () => {
+    S.wahl[i] = S.wahl[i] || {};
+    S.wahl[i]["t2"] = (S.wahl[i]["t2"] === +b.dataset.t2) ? undefined : +b.dataset.t2;
+    speichern(); freigabeRaum(R);
+  });
+  const bh = $("btnHint");
+  if(bh) bh.onclick = () => { S.offeneHinweise[i] = offen + 1; S.hinweiseGenutzt++; speichern(); freigabeRaum(R); };
+  $("btnCheck").onclick = () => {
+    const inp = $("inp"), v = inp.value.replace(/[^0-9]/g,"");
+    if(v === st.code){
+      if(!S.geloest.includes(i)) S.geloest.push(i);
+      speichern(); erteilt(R, st, i);
+    } else {
+      inp.classList.remove("shake"); void inp.offsetWidth; inp.classList.add("shake");
+      $("msg").textContent = v.length === 0 ? "Bitte einen Code eingeben."
+        : (v.length !== st.code.length ? "Der Code hat " + st.code.length + " Ziffern." : "Abgelehnt. Prüft eure Zuordnung noch einmal.");
+    }
+  };
+  $("inp").onkeydown = e => { if(e.key === "Enter") $("btnCheck").click(); };
+  bindBack(); kopfAktualisieren();
+}
+
+function erteilt(R, st, i){
+  let h = kopf(R, "Freigabe erteilt");
+  h += "<h1>Freigabe erteilt</h1>";
+  h += '<div class="ok">' + st.bericht + "</div>";
+  h += "<h2>Eure Freigabeziffer</h2><p>" + esc(st.zifferGrund) + ':</p><div class="digits"><div class="digit">' + esc(st.ziffer) + "</div></div>";
+  h += '<p class="small mut">Tragt die Ziffer an Position ' + (i+1) + " eures Laufzettels ein.</p>";
+  h += S.geloest.length >= 5
+    ? '<div class="ok"><b>Das war die fünfte.</b> Der Tresorraum im Erdgeschoss ist jetzt offen.</div>'
+    : '<div class="note">Noch ' + (5 - S.geloest.length) + " Freigabe" + (5-S.geloest.length===1?"":"n") + " bis zum Tresor.</div>";
+  h += zurueck();
+  $("scr-room").innerHTML = h.replace('<h1>' + esc(R.name) + "</h1>", "");
+  bindBack(); kopfAktualisieren(); window.scrollTo({ top:0 });
+}
+
+function finalPruefen(){
+  const inp = $("finalInput"), v = inp.value.replace(/[^0-9]/g,"");
+  if(v === FINALCODE){
+    const t = GESAMTZEIT - restzeit(), m = Math.floor(t/60), s = t%60;
+    S.fertig = true; S.laufend = false; speichern();
+    $("chipTime").classList.remove("alarm");
+    $("chipTime").innerHTML = "Abgeschlossen nach <b>" + String(m).padStart(2,"0") + ":" + String(s).padStart(2,"0") + "</b>";
+    $("bilanz").innerHTML =
+      "<table><tr><th>Krisenstab</th><td>" + esc(S.gruppe || "ohne Namen") + "</td></tr>" +
+      "<tr><th>Benötigte Zeit</th><td>" + m + " Minuten " + String(s).padStart(2,"0") + " Sekunden</td></tr>" +
+      "<tr><th>Gesicherte Unterlagen</th><td>" + S.inventar.length + " von " + Object.keys(FUNDE).length +
+      (hat("notiz") ? " – den versteckten Notizzettel inklusive" : " – den versteckten Notizzettel habt ihr übersehen") + "</td></tr>" +
+      "<tr><th>Genutzte Hinweise</th><td>" + S.hinweiseGenutzt + " von " + HINWEIS_BUDGET + "</td></tr>" +
+      "<tr><th>Gesamtcode</th><td><b>" + FINALCODE + "</b></td></tr></table>";
+    zeige("scr-done");
+  } else {
+    inp.classList.remove("shake"); void inp.offsetWidth; inp.classList.add("shake");
+    $("finalMsg").textContent = "Das Schloss rührt sich nicht. Die Ziffern stehen oben – in der Reihenfolge der Freigaben.";
+  }
+}
+
+/* ============================================================
+   BEWEISMAPPE
+   ============================================================ */
+function bagZeigen(){
+  const ks = Object.keys(FUNDE).filter(k => hat(k));
+  $("bagLead").textContent = ks.length
+    ? "Alles, was ihr bisher im Haus gefunden habt. Antippen zum Lesen."
+    : "Noch leer. Durchsucht das Gebäude – ohne Unterlagen gibt kein Terminal eine Freigabe frei.";
+  $("bagList").innerHTML = ks.map((k, n) =>
+    '<div class="doc"><button data-d="' + n + '">' + esc(FUNDE[k].titel) + "</button>" +
+    '<div class="body hidden">' + FUNDE[k].text + "</div></div>").join("");
+  $("bagList").querySelectorAll("button[data-d]").forEach(b => b.onclick = () => {
+    b.nextElementSibling.classList.toggle("hidden");
+  });
+  $("bag").classList.remove("hidden");
+}
+$("chipBag").onclick = bagZeigen;
+$("bagClose").onclick = () => $("bag").classList.add("hidden");
+$("bag").onclick = e => { if(e.target === $("bag")) $("bag").classList.add("hidden"); };
+
+/* ============================================================
+   START
+   ============================================================ */
+$("btnStart").onclick = () => {
+  S.gruppe = $("grp").value.trim();
+  S.start = Date.now(); S.laufend = true;
+  speichern(); zeige("scr-plan"); planZeichnen();
+};
+$("btnReset").onclick = () => { try{ localStorage.removeItem("daronien2"); }catch(e){} location.reload(); };
+
+if(laden() && !S.fertig){ zeige("scr-plan"); planZeichnen(); }
+kopfAktualisieren();
+</script>
+</body>
+</html>
